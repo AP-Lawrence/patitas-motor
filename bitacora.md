@@ -56,3 +56,35 @@ Al asignar `null` a `n1.siguiente`, el recorrido `while (actual !== null)` impri
 | `obtenerTamanio()` | $O(1)$ | Retorna la propiedad almacenada `this.tamanio`. |
 | `recorrer(callback)` | $O(n)$ | Visita cada uno de los `n` nodos desde `cabeza` hasta `null`. |
 | `aArreglo()` | $O(n)$ | Recorre los `n` nodos para copiar sus datos en un arreglo. |
+
+---
+
+## Corregir el historial sin romper la cadena
+
+### Diagramas de los 3 casos de eliminación
+
+**1. Eliminar la cabeza (`A1`):**
+- Antes: `cabeza -> [A1] -> [A2] -> [A3] -> null`, `cola -> [A3]`
+- Después: `cabeza -> [A2] -> [A3] -> null`, `cola -> [A3]`
+- Cambio: `cabeza = cabeza.siguiente`. Si era el único nodo (`cabeza === null`), también se asigna `cola = null`.
+
+**2. Eliminar un nodo intermedio (`A2`):**
+- Antes: `cabeza -> [A1] -> [A2] -> [A3] -> null` (`anterior = A1`, `actual = A2`)
+- Después: `cabeza -> [A1] -> [A3] -> null`
+- Cambio: `anterior.siguiente = actual.siguiente`, saltando `A2` sin perder la referencia a `A3`.
+
+**3. Eliminar la cola (`A3`):**
+- Antes: `cabeza -> [A1] -> [A2] -> [A3] -> null` (`anterior = A2`, `actual = A3`, `cola -> [A3]`)
+- Después: `cabeza -> [A1] -> [A2] -> null`, `cola -> [A2]`
+- Cambio: `anterior.siguiente = null` y `cola = anterior`.
+
+### Complejidad de las operaciones
+
+| Operación | Complejidad temporal | Motivo |
+| :--- | :---: | :--- |
+| `buscar(condicion)` | $O(n)$ | En el peor caso recorre los `n` nodos hasta el final o hasta confirmar que no existe. |
+| `insertarDespuesDe(condicion, dato)` | $O(n)$ | Debe recorrer desde `cabeza` para encontrar el nodo objetivo; reenlazar después es $O(1)$. |
+| `eliminar(condicion)` | $O(n)$ | Recorre con `anterior` y `actual` hasta encontrar el nodo (la cabeza es $O(1)$, pero el peor caso es $O(n)$). |
+
+### ¿Por qué eliminar la cola requiere recorrer la lista?
+En una lista simplemente enlazada cada nodo solo apunta a su `siguiente`, no a su `anterior`. Aunque existe la referencia directa `this.cola`, para desconectarla hay que dejar `siguiente = null` en el penúltimo nodo y volverlo la nueva `cola`. La única forma de llegar al penúltimo nodo es recorrer desde `cabeza` guardando `anterior`, lo cual cuesta $O(n)$.  
