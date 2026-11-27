@@ -88,3 +88,17 @@ Al asignar `null` a `n1.siguiente`, el recorrido `while (actual !== null)` impri
 
 ### ¿Por qué eliminar la cola requiere recorrer la lista?
 En una lista simplemente enlazada cada nodo solo apunta a su `siguiente`, no a su `anterior`. Aunque existe la referencia directa `this.cola`, para desconectarla hay que dejar `siguiente = null` en el penúltimo nodo y volverlo la nueva `cola`. La única forma de llegar al penúltimo nodo es recorrer desde `cabeza` guardando `anterior`, lo cual cuesta $O(n)$.  
+
+---
+
+## Patitas v0.1: historiales completos
+
+### Tabla comparativa: `ListaEnlazada` vs. Arreglo
+
+| Operación | `ListaEnlazada` (con `cabeza` y `cola`) | Arreglo (`Array`) | Explicación |
+| :--- | :---: | :---: | :--- |
+| Agregar al final | $O(1)$ | $O(1)$ amortizado | La lista usa `this.cola`; el arreglo inserta al final con `push`. |
+| Agregar al inicio | $O(1)$ | $O(n)$ | La lista solo cambia `this.cabeza`; el arreglo desplaza todos los elementos con `unshift`. |
+| Acceder a la atención número `k` | $O(n)$ | $O(1)$ | La lista debe recorrer nodo por nodo desde `cabeza`; el arreglo accede directo por índice `arr[k]`. |
+| Buscar | $O(n)$ | $O(n)$ | En ambos casos se recorre elemento por elemento hasta encontrar la coincidencia o llegar al final. |
+| Eliminar la primera | $O(1)$ | $O(n)$ | La lista mueve `this.cabeza = this.cabeza.siguiente`; el arreglo corre todos los índices con `shift`. |
