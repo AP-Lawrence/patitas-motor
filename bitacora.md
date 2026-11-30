@@ -137,3 +137,25 @@ En una lista simplemente enlazada cada nodo solo apunta a su `siguiente`, no a s
 | Vacía (`estaVacia` / `arr.length === 0`) | $O(1)$ | $O(1)$ |
 
 En `Cola` con nodos, `desencolar()` solo guarda el dato del frente y mueve `this.frente = this.frente.siguiente` en tiempo constante $O(1)$, por lo que procesar $n$ elementos toma $O(n)$. En un arreglo, cada llamada a `shift()` borra el índice `0` y desplaza los $n - 1$ elementos restantes una posición a la izquierda ($O(n)$ por llamada), degradando el proceso completo de $n$ turnos a $O(n^2)$.
+
+---
+
+## Urgencias primero
+
+### Cálculo manual de la mañana del sábado (1 consultorio, 20 min por atención)
+
+| Orden | Mascota | Tipo | Hora llegada | Cola al llamar (solo quienes ya llegaron) | Hora atención | Espera |
+| :---: | :--- | :--- | :---: | :--- | :---: | :---: |
+| 1 | Toby | General | 8:00 | Generales: [Toby] | 8:00 | 0 min |
+| 2 | Luna | Urgencia | 8:10 | Urgencias: [Luna] / Generales: [Max, Simón] | 8:20 | 10 min |
+| 3 | Kira | Urgencia | 8:25 | Urgencias: [Kira] / Generales: [Max, Simón, Nala] | 8:40 | 15 min |
+| 4 | Rocky | Urgencia | 9:00 | Urgencias: [Rocky] / Generales: [Max, Simón, Nala] | 9:00 | 0 min |
+| 5 | Max | General | 8:05 | Urgencias: [] / Generales: [Max, Simón, Nala] | 9:20 | 75 min |
+| 6 | Simón | General | 8:20 | Generales: [Simón, Nala] | 9:40 | 80 min |
+| 7 | Nala | General | 8:40 | Generales: [Nala] | 10:00 | 80 min |
+
+- **Promedio de espera Urgencias:** `(10 + 15 + 0) / 3 = 8.33 min`
+- **Promedio de espera Generales:** `(0 + 75 + 80 + 80) / 4 = 58.75 min`
+
+### Verificación contra el programa (`node src/simulacion.js`)
+El orden de atención (`Toby -> Luna -> Kira -> Rocky -> Max -> Simón -> Nala`), las horas de inicio y los promedios coinciden exactamente con el cálculo manual. Ninguna mascota es atendida antes de llegar y ninguna consulta general pasa delante de una urgencia en espera.

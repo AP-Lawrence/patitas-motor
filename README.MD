@@ -12,3 +12,4 @@ Núcleo del sistema de gestión para la clínica veterinaria **Patitas** (Enviga
 ### Corregir el historial sin romper la cadena 
 ### Patitas v0.1: historiales completos
 ### La sala de espera: una cola de turnos
+### Urgencias primero
