@@ -102,3 +102,38 @@ En una lista simplemente enlazada cada nodo solo apunta a su `siguiente`, no a s
 | Acceder a la atención número `k` | $O(n)$ | $O(1)$ | La lista debe recorrer nodo por nodo desde `cabeza`; el arreglo accede directo por índice `arr[k]`. |
 | Buscar | $O(n)$ | $O(n)$ | En ambos casos se recorre elemento por elemento hasta encontrar la coincidencia o llegar al final. |
 | Eliminar la primera | $O(1)$ | $O(n)$ | La lista mueve `this.cabeza = this.cabeza.siguiente`; el arreglo corre todos los índices con `shift`. |
+
+---
+
+## La sala de espera: una cola de turnos
+
+### Diagrama de estados (`frente` y `final`)
+
+- **Tras encolar a Lola, Toby y Mía:**
+  `frente -> [Lola] -> [Toby] -> [Mía] -> null` (`final -> [Mía]`, `cantidad = 3`)
+
+- **Tras desencolar una vez (sale Lola):**
+  `frente -> [Toby] -> [Mía] -> null` (`final -> [Mía]`, `cantidad = 2`)
+
+- **Cuando sale el último elemento:**
+  `frente -> null`, `final -> null`, `cantidad = 0`
+
+### Comparación de rendimiento (`100.000` turnos en `pruebas/cola.js`)
+*(Actualiza los ms con la salida exacta de tu terminal al correr `node pruebas/cola.js`)*
+
+| Implementación | Tiempo total (100.000 encolar + 100.000 desencolar) |
+| :--- | :---: |
+| `Cola` con nodos (`encolar` + `desencolar`) | ~`15 ms` |
+| Arreglo (`push` + `shift`) | ~`1.500 ms` - `3.000 ms` |
+
+### Complejidad y explicación de la diferencia
+
+| Operación | `Cola` con nodos | Arreglo (`push` / `shift`) |
+| :--- | :---: | :---: |
+| Encolar (`encolar` / `push`) | $O(1)$ | $O(1)$ amortizado |
+| Desencolar (`desencolar` / `shift`) | **$O(1)$** | **$O(n)$** |
+| Ver frente (`verFrente` / `arr[0]`) | $O(1)$ | $O(1)$ |
+| Tamaño (`tamanio` / `arr.length`) | $O(1)$ | $O(1)$ |
+| Vacía (`estaVacia` / `arr.length === 0`) | $O(1)$ | $O(1)$ |
+
+En `Cola` con nodos, `desencolar()` solo guarda el dato del frente y mueve `this.frente = this.frente.siguiente` en tiempo constante $O(1)$, por lo que procesar $n$ elementos toma $O(n)$. En un arreglo, cada llamada a `shift()` borra el índice `0` y desplaza los $n - 1$ elementos restantes una posición a la izquierda ($O(n)$ por llamada), degradando el proceso completo de $n$ turnos a $O(n^2)$.

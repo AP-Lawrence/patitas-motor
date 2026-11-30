@@ -11,3 +11,4 @@ Núcleo del sistema de gestión para la clínica veterinaria **Patitas** (Enviga
 ### El historial clínico como lista enlazada
 ### Corregir el historial sin romper la cadena 
 ### Patitas v0.1: historiales completos
+### La sala de espera: una cola de turnos
