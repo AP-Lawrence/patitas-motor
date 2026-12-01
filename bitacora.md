@@ -183,3 +183,21 @@ Se implementó `Pila` reutilizando la clase `Nodo` con una referencia `tope` y u
 | 8 | `rehacer` | `[A, B, C]` | `[agregar A, agregar B, agregar C]` | `[]` |
 
 En el paso 7, al registrar una acción nueva (`agregar C`), la pila de rehacer se vacía. Por eso el paso 8 (`rehacer`) detecta la pila vacía, devuelve `null` y deja el historial intacto.
+
+---
+
+## Patitas v0.2: la recepción completa
+
+### Tabla de estructuras del motor
+
+| Estructura | Principio | Uso en Patitas | Operaciones principales y complejidad |
+| :--- | :--- | :--- | :--- |
+| `ListaEnlazada` | Secuencial (nodos enlazados) | Historial clínico individual de cada mascota. | `agregarAlFinal` $O(1)$, `agregarAlInicio` $O(1)$, `buscar` $O(n)$, `insertarDespuesDe` $O(n)$, `eliminar` $O(n)$, `recorrer` $O(n)$. |
+| `Cola` | FIFO (primero en entrar, primero en salir) | Sala de espera en `Recepcion` (dos colas: `urgencias` y `generales`). | `encolar` $O(1)$, `desencolar` $O(1)$, `verFrente` $O(1)$, `estaVacia` $O(1)$, `tamanio` $O(1)$. |
+| `Pila` | LIFO (último en entrar, primero en salir) | Control de `pilaDeshacer` y `pilaRehacer` en `Editor`. | `apilar` $O(1)$, `desapilar` $O(1)$, `verTope` $O(1)$, `estaVacia` $O(1)$, `tamanio` $O(1)$. |
+| `Map` (`RegistroClinico`) | Clave-valor | Índice que asocia el nombre de cada mascota con su `ListaEnlazada`. | `get` $O(1)$, `set` $O(1)$, `has` $O(1)$ en promedio. |
+
+### Validación de integración v0.2
+Al ejecutar `node src/simulacion.js` se verifica:
+- Llamar al siguiente con la sala vacía (al inicio y al cierre) imprime el aviso y no lanza errores.
+- Al simular el registro erróneo de `Kira` en el historial de `Toby` y ejecutar `editor.deshacer()`, el historial de `Toby` queda únicamente con su atención real (`Control de vacunas`) y las 7 atenciones terminan en sus historiales correspondientes.
