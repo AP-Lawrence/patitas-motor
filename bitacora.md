@@ -159,3 +159,27 @@ En `Cola` con nodos, `desencolar()` solo guarda el dato del frente y mueve `this
 
 ### Verificación contra el programa (`node src/simulacion.js`)
 El orden de atención (`Toby -> Luna -> Kira -> Rocky -> Max -> Simón -> Nala`), las horas de inicio y los promedios coinciden exactamente con el cálculo manual. Ninguna mascota es atendida antes de llegar y ninguna consulta general pasa delante de una urgencia en espera.
+
+---
+
+## Deshacer y rehacer: la pila
+
+### Decisión de implementación de `Pila` (nodos vs. arreglo)
+Se implementó `Pila` reutilizando la clase `Nodo` con una referencia `tope` y un contador `cantidad`:
+- Mantiene consistencia con el resto del motor (`ListaEnlazada` y `Cola`), evitando mezclar estructuras basadas en arreglos nativos.
+- Garantiza complejidad estricta $O(1)$ en `apilar`, `desapilar`, `verTope`, `estaVacia` y `tamanio`, sin depender de redimensionamientos internos de un arreglo.
+
+### Traza de los 8 pasos en `Editor` (pilas mostradas de base a tope)
+
+| Paso | Operación | Historial de Lola | `pilaDeshacer` | `pilaRehacer` |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `agregar A` | `[A]` | `[agregar A]` | `[]` |
+| 2 | `agregar B` | `[A, B]` | `[agregar A, agregar B]` | `[]` |
+| 3 | `eliminar A` | `[B]` | `[agregar A, agregar B, eliminar A]` | `[]` |
+| 4 | `deshacer` | `[A, B]` | `[agregar A, agregar B]` | `[eliminar A]` |
+| 5 | `deshacer` | `[A]` | `[agregar A]` | `[eliminar A, agregar B]` |
+| 6 | `rehacer` | `[A, B]` | `[agregar A, agregar B]` | `[eliminar A]` |
+| 7 | `agregar C` | `[A, B, C]` | `[agregar A, agregar B, agregar C]` | `[]` |
+| 8 | `rehacer` | `[A, B, C]` | `[agregar A, agregar B, agregar C]` | `[]` |
+
+En el paso 7, al registrar una acción nueva (`agregar C`), la pila de rehacer se vacía. Por eso el paso 8 (`rehacer`) detecta la pila vacía, devuelve `null` y deja el historial intacto.
