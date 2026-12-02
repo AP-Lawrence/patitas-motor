@@ -201,3 +201,35 @@ En el paso 7, al registrar una acción nueva (`agregar C`), la pila de rehacer s
 Al ejecutar `node src/simulacion.js` se verifica:
 - Llamar al siguiente con la sala vacía (al inicio y al cierre) imprime el aviso y no lanza errores.
 - Al simular el registro erróneo de `Kira` en el historial de `Toby` y ejecutar `editor.deshacer()`, el historial de `Toby` queda únicamente con su atención real (`Control de vacunas`) y las 7 atenciones terminan en sus historiales correspondientes.
+
+---
+
+## El catálogo de servicios anidado
+
+### Diseño recursivo de cada función
+
+| Función | Caso base | Reducción | Combinación |
+| :--- | :--- | :--- | :--- |
+| `contarServicios(categoria)` | `subcategorias` vacío: el ciclo no se ejecuta y devuelve `categoria.servicios.length`. | Llama a `contarServicios(sub)` por cada subcategoría (un nivel más profundo). | Suma `categoria.servicios.length` más el resultado de cada subcategoría. |
+| `listarCatalogo(categoria, nivel)` | `subcategorias` vacío: imprime la categoría y sus servicios, y termina. | Llama a `listarCatalogo(sub, nivel + 1)` por cada subcategoría. | Imprime en orden jerárquico aumentando la sangría (`'  '.repeat(nivel)`). |
+| `profundidad(categoria)` | `subcategorias.length === 0`: devuelve `1`. | Llama a `profundidad(sub)` por cada subcategoría. | Devuelve `1 +` el máximo de las profundidades de sus subcategorías. |
+
+### Traza de la pila de llamadas: `contarServicios(Cirugías)`
+
+1. Entra `contarServicios(Cirugías)` (`servicios: 0`, `total = 0`).
+   - Pila: `[Cirugías]`
+2. Llama a `contarServicios(Esterilización)`.
+   - Pila: `[Cirugías, Esterilización]`
+3. `Esterilización` no tiene subcategorías (caso base), devuelve `2` y sale de la pila.
+   - Pila: `[Cirugías]` (`total = 0 + 2 = 2`)
+4. Llama a `contarServicios(Limpieza dental)`.
+   - Pila: `[Cirugías, Limpieza dental]`
+5. `Limpieza dental` no tiene subcategorías (caso base), devuelve `1` y sale de la pila.
+   - Pila: `[Cirugías]` (`total = 2 + 1 = 3`)
+6. Termina el ciclo de `Cirugías`, devuelve **`3`** y la pila queda vacía `[]`.
+
+### Verificación con subcategoría adicional
+Al agregar `Oftalmología` (1 servicio) dentro de `Especializada`, sin tocar ninguna función:
+- `contarServicios` pasa de `9` a `10`.
+- `profundidad` pasa de `3` a `4`.
+- `listarCatalogo` imprime el cuarto nivel con su sangría correspondiente.
