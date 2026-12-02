@@ -233,3 +233,29 @@ Al agregar `Oftalmología` (1 servicio) dentro de `Especializada`, sin tocar nin
 - `contarServicios` pasa de `9` a `10`.
 - `profundidad` pasa de `3` a `4`.
 - `listarCatalogo` imprime el cuarto nivel con su sangría correspondiente.
+
+---
+
+## Buscar en profundidad: rutas y paquetes
+
+### Diseño recursivo
+
+| Función | Caso base | Reducción | Combinación |
+| :--- | :--- | :--- | :--- |
+| `buscarServicio(cat, nombre)` | Si el servicio está en `cat.servicios`, lo retorna de inmediato; si no hay más subcategorías, retorna `null`. | Busca recursivamente en cada `sub` de `cat.subcategorias`. | Retorno temprano: en cuanto una rama devuelve algo distinto de `null`, detiene el ciclo y retorna el servicio. |
+| `rutaDeServicio(cat, nombre)` | Si el servicio está en `cat.servicios`, retorna `[cat.nombre, nombre]`; si no existe en ninguna rama, retorna `null`. | Llama a `rutaDeServicio(sub, nombre)` en cada subcategoría. | Si una subcategoría devuelve `ruta`, antepone la categoría actual: `[cat.nombre, ...ruta]`. |
+| `sumaServicios(cat)` / `precioPaquete(cat)` | Sin subcategorías, retorna la suma de `cat.servicios`. | Suma `sumaServicios(sub)` de cada subcategoría. | `precioPaquete` multiplica el total completo por `0.9` una sola vez al final. |
+| `serviciosEnRango(cat, min, max)` | Sin subcategorías, retorna los servicios locales que cumplen `min <= precio <= max`. | Llama a `serviciosEnRango(sub, min, max)` por cada subcategoría. | Une en un arreglo los servicios filtrados locales con los devueltos por cada rama. |
+
+### Error común: aplicar el 10 % de descuento en cada llamada recursiva
+Si `precioPaquete` aplicara `* 0.9` directamente dentro de cada llamada recursiva sobre la categoría **Cirugías** (`Esterilización`: Gata `$280.000` + Perra `$350.000` = `$630.000`; `Limpieza dental`: Con anestesia `$150.000`):
+
+- **Cálculo incorrecto (descuento en cada nivel):**
+  - `Esterilización`: `$630.000 * 0.9 = $567.000`
+  - `Limpieza dental`: `$150.000 * 0.9 = $135.000`
+  - `Cirugías`: `($0 + $567.000 + $135.000) * 0.9 = $702.000 * 0.9 = $631.800`
+- **Cálculo correcto (descuento una sola vez al final):**
+  - `sumaServicios(Cirugías)` = `$630.000 + $150.000 = $780.000`
+  - `precioPaquete(Cirugías)` = `$780.000 * 0.9 = $702.000`
+
+**Por qué es incorrecto:** aplicar el descuento en cada nivel acumula descuentos compuestos sobre las subcategorías (`0.9 * 0.9 = 0.81`, es decir, 19 % en lugar de 10 % en el segundo nivel, y aún mayor en niveles más profundos), cobrando `$70.200` de menos en el paquete de Cirugías. Separar `sumaServicios` de `precioPaquete` garantiza que el 10 % se aplique exactamente una vez.
