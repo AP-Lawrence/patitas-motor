@@ -259,3 +259,37 @@ Si `precioPaquete` aplicara `* 0.9` directamente dentro de cada llamada recursiv
   - `precioPaquete(Cirugías)` = `$780.000 * 0.9 = $702.000`
 
 **Por qué es incorrecto:** aplicar el descuento en cada nivel acumula descuentos compuestos sobre las subcategorías (`0.9 * 0.9 = 0.81`, es decir, 19 % en lugar de 10 % en el segundo nivel, y aún mayor en niveles más profundos), cobrando `$70.200` de menos en el paquete de Cirugías. Separar `sumaServicios` de `precioPaquete` garantiza que el 10 % se aplique exactamente una vez.
+
+---
+
+## El historial, de forma recursiva
+
+### Diseño recursivo sobre nodos
+
+| Método | Caso base | Reducción | Combinación |
+| :--- | :--- | :--- | :--- |
+| `tamanioRecursivo()` | `nodo === null` $\rightarrow$ devuelve `0`. | Llama a `contar(nodo.siguiente)`. | `1 + contar(nodo.siguiente)`. |
+| `costoTotalRecursivo()` | `nodo === null` $\rightarrow$ devuelve `0`. | Llama a `sumar(nodo.siguiente)`. | `nodo.dato.costo + sumar(nodo.siguiente)`. |
+| `buscarRecursivo(condicion)` | `nodo === null` $\rightarrow$ `null`, o `condicion(nodo.dato)` verdadera $\rightarrow$ `nodo.dato`. | Llama a `buscarNodo(nodo.siguiente)`. | Retorna directamente el resultado de la llamada siguiente. |
+| `imprimirAlReves()` | `nodo === null` $\rightarrow$ termina (`return`). | Llama primero a `imprimir(nodo.siguiente)`. | Imprime `nodo.dato` al regresar de la llamada recursiva. |
+
+### ¿Por qué `imprimirAlReves()` funciona sin arreglos ni pilas explícitas?
+La pila de llamadas (*Call Stack*) de JavaScript funciona bajo el principio **LIFO**. Al colocar `imprimir(nodo.siguiente)` **antes** de `console.log(...)`, cada nodo queda pendiente en la pila mientras se avanza hasta el final (`null`). Cuando se alcanza el caso base, las llamadas se van desapilando desde el último nodo hasta la `cabeza`, imprimiendo las atenciones de la más reciente a la más antigua.
+
+### Prueba con 100.000 nodos (desbordamiento de pila)
+Al ejecutar `tamanioRecursivo()` sobre una lista de `100.000` atenciones, Node.js lanza:
+`RangeError: Maximum call stack size exceeded`
+
+- **Causa:** Cada llamada recursiva crea un marco (*stack frame*) en la pila de llamadas esperando el resultado de `contar(nodo.siguiente)`. Esto exige memoria **$O(n)$** en la pila (100.000 marcos activos simultáneos), lo cual supera el límite fijo de la pila de llamadas de V8 (~10.000 a ~15.000 marcos). En cambio, `obtenerTamanio()` devuelve `100000` al instante en $O(1)$ sin consumir pila.
+
+### Comparación: iterativa vs. recursiva
+
+| Operación | Iterativa (Tiempo / Memoria) | Recursiva (Tiempo / Memoria) | Versión oficial elegida |
+| :--- | :---: | :---: | :--- |
+| Tamaño | $O(1)$ / $O(1)$ *(con contador `tamanio`)* | $O(n)$ / $O(n)$ | **Iterativa / contador (`obtenerTamanio`)** |
+| Costo total | $O(n)$ / $O(1)$ | $O(n)$ / $O(n)$ | **Iterativa (`recorrer`)** |
+| Buscar | $O(n)$ / $O(1)$ | $O(n)$ / $O(n)$ | **Iterativa (`buscar`)** |
+| Imprimir al revés | $O(n)$ / $O(n)$ *(requeriría arreglo o pila auxiliar)* | $O(n)$ / $O(n)$ | **Recursiva solo para historiales cortos** *(o pila explícita si el historial puede crecer mucho)* |
+
+### Justificación de la decisión final
+Para el motor oficial de Patitas se mantienen las **versiones iterativas** en `obtenerTamanio`, cálculo de costos y `buscar`: tienen la misma o mejor complejidad temporal, usan memoria constante **$O(1)$** y nunca corren riesgo de sufrir `Maximum call stack size exceeded` si una clínica acumula miles de registros. La recursión en Patitas se reserva para estructuras **jerárquicas de profundidad acotada** como el catálogo de servicios (3 o 4 niveles), donde el código es más claro y el consumo de pila es mínimo.

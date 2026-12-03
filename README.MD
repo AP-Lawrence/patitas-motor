@@ -22,3 +22,4 @@ Núcleo del sistema de gestión para la clínica veterinaria **Patitas** (Enviga
 ### Deshacer y rehacer: la pila
 ### El catálogo de servicios anidado
 ### Buscar en profundidad: rutas y paquetes
+### El historial, de forma recursiva
