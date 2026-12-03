@@ -7,10 +7,10 @@ const {
   rutaDeServicio,
   precioPaquete,
   serviciosEnRango
-} = require('../src/catalogo');
+} = require('../src/dominio/catalogo');
 
-const ListaEnlazada = require('../src/ListaEnlazada');
-const RegistroClinico = require('../src/RegistroClinico');
+const ListaEnlazada = require('../src/estructuras/ListaEnlazada');
+const RegistroClinico = require('../src/dominio/RegistroClinico');
 
 console.log('=== CATÁLOGO ORIGINAL ===');
 listarCatalogo(catalogo);

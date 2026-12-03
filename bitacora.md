@@ -293,3 +293,24 @@ Al ejecutar `tamanioRecursivo()` sobre una lista de `100.000` atenciones, Node.j
 
 ### Justificación de la decisión final
 Para el motor oficial de Patitas se mantienen las **versiones iterativas** en `obtenerTamanio`, cálculo de costos y `buscar`: tienen la misma o mejor complejidad temporal, usan memoria constante **$O(1)$** y nunca corren riesgo de sufrir `Maximum call stack size exceeded` si una clínica acumula miles de registros. La recursión en Patitas se reserva para estructuras **jerárquicas de profundidad acotada** como el catálogo de servicios (3 o 4 niveles), donde el código es más claro y el consumo de pila es mínimo.
+
+---
+
+## Patitas v1.0: lanzamiento
+
+### Resumen de los 12 MiniRetos y decisiones de diseño
+
+| MiniReto | Qué se construyó | Estructura / Técnica elegida y por qué |
+| :---: | :--- | :--- |
+| **1** | Repositorio, `Nodo` y recorrido manual del historial de Lola. | **Nodo con referencia `siguiente`:** pieza mínima para encadenar atenciones sin arreglos. |
+| **2** | `ListaEnlazada` con `cabeza`, `cola`, `tamanio`, inserción al inicio/final y recorrido. | **Lista enlazada con `cola`:** permite agregar atenciones nuevas al final y antiguas al inicio en $O(1)$. |
+| **3** | `buscar`, `insertarDespuesDe` y `eliminar` con pruebas de casos borde. | **Punteros `anterior` y `actual`:** corrige, inserta y elimina en cabeza, medio o cola sin romper la cadena. |
+| **4** | `RegistroClinico`, `reporte.js` y comparativa lista vs. arreglo (v0.1). | **`Map` de `ListaEnlazada`:** ubica el historial de cada mascota en $O(1)$ promedio por nombre. |
+| **5** | `Cola` basada en nodos y benchmark de `100.000` turnos vs. `Array.shift`. | **Cola FIFO con nodos (`frente` y `final`):** evita el desplazamiento $O(n)$ de `shift()`, dejando `desencolar` en $O(1)$. |
+| **6** | `Recepcion` con dos colas y `simulacion.js` de la mañana del sábado. | **Dos instancias de `Cola` (`urgencias` y `generales`):** garantiza prioridad de urgencias respetando FIFO interno. |
+| **7** | `Pila` basada en nodos y `Editor` con `deshacer()` y `rehacer()`. | **Dos pilas LIFO:** revierte y reaplica acciones en orden inverso en $O(1)$ y descarta rehacer tras acción nueva. |
+| **8** | Integración de recepción, editor e historiales en `simulacion.js` (v0.2). | **Composición de estructuras:** conecta colas, pilas y listas con validación de sala vacía. |
+| **9** | `catalogo.js` con `contarServicios`, `listarCatalogo` y `profundidad`. | **Recursión sobre objetos anidados:** recorre categorías a cualquier profundidad sin ciclos anidados fijos. |
+| **10** | `buscarServicio`, `rutaDeServicio`, `precioPaquete` y `serviciosEnRango`. | **Recursión con retorno temprano y función auxiliar `sumaServicios`:** detiene búsquedas al encontrar y evita aplicar el 10 % varias veces. |
+| **11** | Métodos recursivos en `ListaEnlazada` y prueba de desbordamiento con `100.000` nodos. | **Comparativa iterativa vs. recursiva:** se dejan las versiones iterativas como oficiales por usar $O(1)$ de memoria y evitar `Maximum call stack size exceeded`. |
+| **12** | Reorganización en `estructuras/` y `dominio/`, `demo.js`, `pruebas/todo.js` y documentación v1.0. | **Arquitectura modular y suite automatizada:** separa estructuras genéricas de la lógica veterinaria y verifica casos normales y borde con un comando. |
