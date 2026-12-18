@@ -16,17 +16,17 @@ Al asignar `null` a `n1.siguiente`, el recorrido `while (actual !== null)` impri
 
 ### Diagramas de cambios de referencias (6 casos)
 
-**1. `agregarAlFinal` en lista vacía:**
+** `agregarAlFinal` en lista vacía:**
 - Antes: `cabeza -> null`, `cola -> null`, `tamanio = 0`
 - Después: `cabeza -> [A1] -> null`, `cola -> [A1]`, `tamanio = 1`
 - Cambian: `cabeza` y `cola` pasan a apuntar al nuevo nodo.
 
-**2. `agregarAlFinal` en lista con 1 nodo:**
+** `agregarAlFinal` en lista con 1 nodo:**
 - Antes: `cabeza, cola -> [A1] -> null`
 - Después: `cabeza -> [A1] -> [A2] -> null`, `cola -> [A2]`, `tamanio = 2`
 - Cambian: `cola.siguiente` apunta a `A2`, y luego `cola` avanza a `A2`.
 
-**3. `agregarAlFinal` en lista con varios nodos:**
+** `agregarAlFinal` en lista con varios nodos:**
 - Antes: `cabeza -> [A1] -> [A2] -> null`, `cola -> [A2]`
 - Después: `cabeza -> [A1] -> [A2] -> [A3] -> null`, `cola -> [A3]`, `tamanio = 3`
 - Cambian: `cola.siguiente` apunta a `A3` y `cola` avanza a `A3` (`cabeza` no cambia).
@@ -36,12 +36,12 @@ Al asignar `null` a `n1.siguiente`, el recorrido `while (actual !== null)` impri
 - Después: `cabeza -> [A3] -> null`, `cola -> [A3]`, `tamanio = 1`
 - Cambian: `cabeza` y `cola` pasan a apuntar al nuevo nodo.
 
-**5. `agregarAlInicio` en lista con 1 nodo:**
+** `agregarAlInicio` en lista con 1 nodo:**
 - Antes: `cabeza, cola -> [A3] -> null`
 - Después: `cabeza -> [A2] -> [A3] -> null`, `cola -> [A3]`, `tamanio = 2`
 - Cambian: `nuevo.siguiente` apunta a `cabeza` (`A3`) y `cabeza` pasa a ser `A2` (`cola` no cambia).
 
-**6. `agregarAlInicio` en lista con varios nodos:**
+** `agregarAlInicio` en lista con varios nodos:**
 - Antes: `cabeza -> [A2] -> [A3] -> null`, `cola -> [A3]`
 - Después: `cabeza -> [A1] -> [A2] -> [A3] -> null`, `cola -> [A3]`, `tamanio = 3`
 - Cambian: `nuevo.siguiente` apunta a la `cabeza` anterior (`A2`) y `cabeza` pasa a ser `A1`.
@@ -63,17 +63,17 @@ Al asignar `null` a `n1.siguiente`, el recorrido `while (actual !== null)` impri
 
 ### Diagramas de los 3 casos de eliminación
 
-**1. Eliminar la cabeza (`A1`):**
+** Eliminar la cabeza (`A1`):**
 - Antes: `cabeza -> [A1] -> [A2] -> [A3] -> null`, `cola -> [A3]`
 - Después: `cabeza -> [A2] -> [A3] -> null`, `cola -> [A3]`
 - Cambio: `cabeza = cabeza.siguiente`. Si era el único nodo (`cabeza === null`), también se asigna `cola = null`.
 
-**2. Eliminar un nodo intermedio (`A2`):**
+** Eliminar un nodo intermedio (`A2`):**
 - Antes: `cabeza -> [A1] -> [A2] -> [A3] -> null` (`anterior = A1`, `actual = A2`)
 - Después: `cabeza -> [A1] -> [A3] -> null`
 - Cambio: `anterior.siguiente = actual.siguiente`, saltando `A2` sin perder la referencia a `A3`.
 
-**3. Eliminar la cola (`A3`):**
+** Eliminar la cola (`A3`):**
 - Antes: `cabeza -> [A1] -> [A2] -> [A3] -> null` (`anterior = A2`, `actual = A3`, `cola -> [A3]`)
 - Después: `cabeza -> [A1] -> [A2] -> null`, `cola -> [A2]`
 - Cambio: `anterior.siguiente = null` y `cola = anterior`.
