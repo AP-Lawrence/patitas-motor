@@ -29,17 +29,3 @@ Núcleo del sistema de gestión para la clínica veterinaria **Patitas** (Enviga
 | `Pila` | LIFO | `pilaDeshacer` y `pilaRehacer` en `Editor` | `apilar`, `desapilar`, `verTope`, `tamanio` | $O(1)$ | $O(1)$ |
 | `Map` (`RegistroClinico`) | Clave-valor | Acceso al historial por nombre de mascota | `registrarAtencion`, `obtenerHistorial` | $O(1)$ promedio | $O(m)$ *(mascotas)* |
 | Catálogo (Árbol) | Jerárquico (recursión) | Categorías, rutas y paquetes de servicios | `contarServicios`, `buscarServicio`, `rutaDeServicio`, `precioPaquete` | $O(n)$ *(nodos del catálogo)* | $O(h)$ *(profundidad)* |
-
-
-### La consulta cero: el repositorio y el nodo
-### El historial clínico como lista enlazada
-### Corregir el historial sin romper la cadena
-### Patitas v0.1: historiales completos
-### La sala de espera: una cola de turnos
-### Urgencias primero
-### Deshacer y rehacer: la pila
-### Patitas v0.2: la recepción completa
-### El catálogo de servicios anidado
-### Buscar en profundidad: rutas y paquetes
-### El historial, de forma recursiva
-### Patitas v1.0: lanzamiento
